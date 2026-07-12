@@ -3,7 +3,7 @@ package com.ecommerce.orderservice.service.impl;
 import com.ecommerce.orderservice.dto.request.OrderCreateRequest;
 import com.ecommerce.orderservice.dto.response.OrderResponse;
 import com.ecommerce.orderservice.entity.Order;
-import com.ecommerce.orderservice.exception.OrderNotFoundException;
+import com.ecommerce.orderservice.exception.ResourceNotFoundException;
 import com.ecommerce.orderservice.repository.OrderRepository;
 import com.ecommerce.orderservice.service.OrderService;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +35,8 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public OrderResponse getOrderById(Long id) {
         Order order = orderRepository.findById(id)
-                .orElseThrow(() -> new OrderNotFoundException(id));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Order với ID " + id + " không tồn tại trên hệ thống!"));
         return OrderResponse.fromEntity(order);
     }
 
@@ -50,7 +51,8 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public void cancelOrder(Long id) {
         Order order = orderRepository.findById(id)
-                .orElseThrow(() -> new OrderNotFoundException(id));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Order với ID " + id + " không tồn tại trên hệ thống!"));
 
         if (order.getStatus() == Order.OrderStatus.COMPLETED) {
             throw new IllegalStateException("Không thể huỷ đơn hàng đã hoàn thành");
